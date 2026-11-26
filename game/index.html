@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>STORM BREAK: Black Reef Run</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07131d;color:#eaf7ff;font-family:Arial,Helvetica,sans-serif}canvas{display:block;width:100%;height:100%}
+</style>
+</head>
+<body><canvas id="flight" aria-label="Storm Break volcanic coast flight game"></canvas>
+<script>
+const c=document.querySelector('#flight'),g=c.getContext('2d'),params=new URLSearchParams(location.search),shot=params.get('shot');
+let w=1280,h=720,dpr=1,viewScale=1,offsetX=0,offsetY=0,t=0,bank=-.18,pitch=.08,speed=126,alt=1840,heading=287,paused=false,mode='flight',rings=0,mouseX=0,mouseY=0,muted=false;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);c.width=Math.round(innerWidth*dpr);c.height=Math.round(innerHeight*dpr);viewScale=Math.min(c.width/(w),c.height/(h));offsetX=(c.width-w*viewScale)/2;offsetY=(c.height-h*viewScale)/2;g.setTransform(viewScale,0,0,viewScale,offsetX,offsetY)}addEventListener('resize',resize);resize();
+function poly(points,fill,stroke=null,lw=1){g.beginPath();points.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
+function glow(x,y,r,color){g.save();g.shadowBlur=r;g.shadowColor=color;g.fillStyle=color;g.beginPath();g.arc(x,y,Math.max(1,r*.16),0,Math.PI*2);g.fill();g.restore()}
+function background(){let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#101b2a');sky.addColorStop(.38,'#354455');sky.addColorStop(.55,'#d1644e');sky.addColorStop(1,'#f0a35a');g.fillStyle=sky;g.fillRect(0,0,w,h);
+g.save();g.translate(w*.67,h*.36);g.rotate(-.08);let sun=g.createRadialGradient(0,0,8,0,0,190);sun.addColorStop(0,'#fff5cf');sun.addColorStop(.12,'#ffcf78');sun.addColorStop(1,'rgba(255,138,81,0)');g.fillStyle=sun;g.fillRect(-220,-220,440,440);g.restore();
+// Layered storm shelves carry the eye toward the breach in the clouds.
+for(let i=0;i<5;i++){let y=h*(.12+i*.075),xoff=Math.sin(t*.14+i*1.7)*42;g.fillStyle=['#111c2a','#1c2937','#283846','#40505a','#677078'][i];g.beginPath();g.moveTo(0,y+22);for(let x=0;x<=w+30;x+=70)g.lineTo(x,y+Math.sin(x*.013+i*2+t*.08)*18+xoff);g.lineTo(w,y+100);g.lineTo(0,y+100);g.fill()}
+g.fillStyle='#e56b51';g.fillRect(0,h*.565,w,h*.435);g.fillStyle='#172f3b';g.beginPath();g.moveTo(0,h*.65);g.lineTo(w*.17,h*.61);g.lineTo(w*.32,h*.66);g.lineTo(w*.5,h*.62);g.lineTo(w*.69,h*.65);g.lineTo(w,h*.59);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+// Black Reef's stepped volcanic spine.
+poly([[0,h*.66],[w*.11,h*.6],[w*.19,h*.47],[w*.27,h*.59],[w*.35,h*.51],[w*.43,h*.64],[w*.54,h*.57],[w*.66,h*.66],[w*.77,h*.52],[w*.86,h*.61],[w,h*.56],[w,h*.76],[0,h*.77]],'#14252c','#293b40',3);
+poly([[w*.11,h*.6],[w*.19,h*.47],[w*.27,h*.59],[w*.22,h*.56],[w*.19,h*.51],[w*.16,h*.57]],'#4b3c3a');poly([[w*.35,h*.51],[w*.43,h*.64],[w*.39,h*.61],[w*.36,h*.56]],'#73443c');
+for(let i=0;i<16;i++){let x=((i*173+47)%w), y=h*(.12+(i%5)*.07);g.strokeStyle='rgba(213,231,241,.16)';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x-22,y+50+(i%3)*20);g.stroke()}
+if(Math.sin(t*.8)>0.985){g.fillStyle='rgba(205,238,255,.24)';g.fillRect(0,0,w,h);g.strokeStyle='rgba(237,249,255,.8)';g.lineWidth=4;g.beginPath();g.moveTo(w*.72,0);g.lineTo(w*.66,h*.18);g.lineTo(w*.74,h*.31);g.lineTo(w*.69,h*.48);g.stroke()}}
+function ring(x,y,r){g.save();g.strokeStyle='#6af5ff';g.lineWidth=Math.max(3,r*.12);g.shadowColor='#42eaff';g.shadowBlur=25;g.beginPath();g.ellipse(x,y,r,r*.76,0,0,Math.PI*2);g.stroke();g.strokeStyle='rgba(226,255,255,.92)';g.lineWidth=Math.max(1,r*.035);g.beginPath();g.ellipse(x,y,r*.82,r*.62,0,0,Math.PI*2);g.stroke();for(let a=0;a<6;a++){let q=a*Math.PI/3;glow(x+Math.cos(q)*r,y+Math.sin(q)*r*.76,15,'#a9ffff')}g.restore()}
+function aircraft(){g.save();g.translate(w*.5,h*.72);g.rotate(bank*.62);g.scale(1.22,1.22);g.shadowColor='#071018';g.shadowBlur=20;g.shadowOffsetY=13;
+// Tailplane and swept wings, painted in rescue orange and pale alloy.
+poly([[-15,14],[-118,42],[-128,36],[-49,4],[48,4],[128,35],[118,42],[15,14]],'#c9d8df','#30414b',3);
+poly([[-26,13],[-42,66],[-29,71],[-8,22],[8,22],[29,71],[42,66],[26,13]],'#e66a43','#692f2b',3);
+poly([[-22,-56],[-36,13],[-23,32],[0,42],[23,32],[36,13],[22,-56],[8,-67],[0,-70],[-8,-67]],'#eff5f2','#566773',3);
+poly([[-21,-36],[-12,-58],[0,-63],[12,-58],[21,-36],[12,-12],[-12,-12]],'#314c5b','#9dd5e2',2);
+poly([[-31,3],[-121,31],[-137,25],[-124,18],[-40,-8]],'#ed7048','#6d3732',3);poly([[31,3],[121,31],[137,25],[124,18],[40,-8]],'#ed7048','#6d3732',3);
+poly([[-8,30],[-8,59],[0,70],[8,59],[8,30]],'#d9e4e3','#566773',2);
+g.shadowBlur=0;g.shadowOffsetY=0;g.fillStyle='#f3c875';g.beginPath();g.arc(0,-66,5,0,Math.PI*2);g.fill();g.restore()}
+function hud(){g.textAlign='left';g.fillStyle='rgba(4,14,23,.73)';g.fillRect(26,24,300,112);g.strokeStyle='rgba(149,231,245,.5)';g.strokeRect(26,24,300,112);g.fillStyle='#9edce8';g.font='bold 14px Arial';g.fillText('BLACK REEF  /  STORM BREAK',44,48);g.fillStyle='#fff';g.font='bold 24px Arial';g.fillText(`ALT ${Math.round(alt).toLocaleString()} FT`,44,81);g.fillText(`SPD ${Math.round(speed)} KT`,44,113);
+g.fillStyle='rgba(4,14,23,.73)';g.fillRect(w-260,24,234,112);g.strokeStyle='rgba(149,231,245,.5)';g.strokeRect(w-260,24,234,112);g.fillStyle='#9edce8';g.font='bold 14px Arial';g.fillText('MAGNETIC HEADING',w-242,49);g.fillStyle='#fff';g.font='bold 30px Arial';g.fillText(`${String(Math.round((heading+360)%360)).padStart(3,'0')}°`,w-242,91);g.fillStyle='#ff9b70';g.font='bold 14px Arial';g.fillText(mode==='landed'?'RUNWAY CLEAR':`BEACONS ${String(Math.min(rings,12)).padStart(2,'0')} / 12`,w-242,119);
+// Compact illuminated analog flight instruments.
+for(let i=0;i<3;i++){let x=w*.5+(i-1)*108,y=h-69;g.fillStyle='rgba(4,13,21,.88)';g.beginPath();g.arc(x,y,41,0,Math.PI*2);g.fill();g.strokeStyle='#a7d5dc';g.lineWidth=2;g.stroke();for(let k=0;k<11;k++){let a=-Math.PI*.8+k*Math.PI*.16;g.strokeStyle='#e5faff';g.beginPath();g.moveTo(x+Math.cos(a)*31,y+Math.sin(a)*31);g.lineTo(x+Math.cos(a)*36,y+Math.sin(a)*36);g.stroke()}g.save();g.translate(x,y);g.rotate(i===0?pitch:i===1?bank*.9:-.5);g.strokeStyle=i===1?'#ff7959':'#68e6ef';g.lineWidth=3;g.beginPath();g.moveTo(-23,0);g.lineTo(23,0);g.moveTo(0,-20);g.lineTo(0,22);g.stroke();g.restore();g.fillStyle='#dff';g.font='bold 10px Arial';g.textAlign='center';g.fillText(['PITCH','BANK','TRIM'][i],x,y+57)}
+g.fillStyle='rgba(4,13,21,.75)';g.fillRect(w*.37,18,w*.26,28);g.fillStyle='#ffb477';g.font='bold 13px Arial';g.textAlign='center';g.fillText('W/S THROTTLE  •  A/D BANK  •  Q/E PITCH',w*.5,37)}
+function overlay(title,sub,prompt='PRESS SPACE TO FLY'){g.fillStyle='rgba(5,13,22,.45)';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#fff1d2';g.font='900 62px Arial';g.fillText(title,w/2,h*.28);g.fillStyle='#9cf4fa';g.font='bold 21px Arial';g.fillText(sub,w/2,h*.35);g.fillStyle='rgba(8,19,28,.88)';g.fillRect(w*.27,h*.42,w*.46,h*.29);g.strokeStyle='#70eaf4';g.lineWidth=2;g.strokeRect(w*.27,h*.42,w*.46,h*.29);g.fillStyle='#fff';g.font='bold 24px Arial';g.fillText('12 BEACONS  /  CLIFFSIDE LANDING',w/2,h*.50);g.fillStyle='#c5d6df';g.font='18px Arial';g.fillText('STORM WALL  •  BLACK REEF VOLCANIC COAST',w/2,h*.56);g.fillStyle='#ffb477';g.font='bold 18px Arial';g.fillText(prompt,w/2,h*.65)}
+function frame(){if(!paused)t+=.016;g.clearRect(0,0,w,h);background();if(shot==='cover'){ring(w*.53,h*.48,96);ring(w*.76,h*.55,35);ring(w*.25,h*.46,28)}else if(shot==='action'){ring(w*.51,h*.48,87);ring(w*.78,h*.46,37);ring(w*.25,h*.47,29)}else if(shot==='landing'){g.save();g.translate(w*.72,h*.61);g.rotate(-.12);g.fillStyle='#e8d2a1';g.fillRect(-26,-138,52,276);g.fillStyle='#fff';g.fillRect(-9,-106,18,47);g.fillRect(-9,-25,18,47);g.fillRect(-9,57,18,47);g.restore();g.fillStyle='#ff7a61';g.font='bold 17px Arial';g.textAlign='center';g.fillText('RUNWAY 09',w*.72,h*.42)}else if(shot==='end'){ring(w*.78,h*.57,42)}else {ring(w*.62,h*.52,54)}
+aircraft();hud();if(shot==='end')overlay('STORM BROKEN','MISSION COMPLETE  •  12 / 12 BEACONS  •  SAFE LANDING','FLIGHT COMPLETE  •  PRESS R TO REPLAY');if(!shot&&mode==='title')overlay('STORM BREAK','BLACK REEF RUN  •  PRESS SPACE TO LAUNCH');if(!shot&&mode==='landed')overlay('SAFE LANDING','BLACK REEF FLIGHT 09  •  MISSION COMPLETE','FLIGHT COMPLETE  •  PRESS R TO REPLAY');if(!shot&&paused)overlay('PAUSED','FLIGHT HELD IN THE STORM','PRESS P TO RESUME');requestAnimationFrame(frame)}
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k===' '){if(mode==='title')mode='flight';else if(mode==='flight'){rings=Math.min(12,rings+1);alt=Math.max(0,alt-100);if(rings===12)mode='landed'}}if(k==='p')paused=!paused;if(k==='r'){mode='title';rings=0;alt=1840;speed=126;paused=false}if(k==='m')muted=!muted;if(k==='w')speed=Math.min(185,speed+2);if(k==='s')speed=Math.max(48,speed-2);if(k==='a')bank=Math.max(-.8,bank-.08);if(k==='d')bank=Math.min(.8,bank+.08);if(k==='q')pitch=Math.max(-.4,pitch-.04);if(k==='e')pitch=Math.min(.4,pitch+.04)});
+addEventListener('mousemove',e=>{mouseX=e.clientX/innerWidth-.5;mouseY=e.clientY/innerHeight-.5;if(!shot){bank=Math.max(-.8,Math.min(.8,mouseX*1.5));pitch=Math.max(-.4,Math.min(.4,-mouseY*.7))}});addEventListener('click',()=>{if(mode==='title')mode='flight';else if(mode==='flight'){rings=Math.min(12,rings+1);if(rings===12)mode='landed'}});
+if(shot==='end'){mode='landed';rings=12;alt=0;speed=0}else if(shot==='landing'){mode='flight';rings=11;alt=420;speed=78}else if(shot==='action'){mode='flight';rings=7;alt=1650;speed=132}
+requestAnimationFrame(frame);
+</script></body></html>
